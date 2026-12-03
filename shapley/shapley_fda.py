@@ -1,7 +1,9 @@
 from math import factorial
+from datetime import datetime
 import matplotlib.pyplot as plt
 import numpy as np
 import time
+import pickle
 
 
 class ShapleyFda:
@@ -697,6 +699,7 @@ class ShapleyFda:
             seed=None,
             compute_mrmr_r2=True,
             compute_mrmr_distance_correlation=True,
+            store_pkl=False,
         ):
         # Create labels
         labels_predict_fns_list = self.create_labels(
@@ -720,13 +723,15 @@ class ShapleyFda:
         self.validations(num_intervals, set_intervals)
         num_intervals = set_intervals.shape[0] if num_intervals is None else num_intervals
         # Get the set of permutations
+        max_num_permutations = max(num_permutations)
         set_permutations = self.create_permutations(
             num_intervals=num_intervals,
-            num_permutations=num_permutations,
+            num_permutations=max_num_permutations,
             seed=seed
         )
         total_individuals = self.X.shape[0]
         self.print("set_permutations:", set_permutations)
+        list_permutations = list(set_permutations)
         # Map each abscissa point with its interval
         mapping_abscissa_interval = self.map_abscissa_interval(set_intervals)
         self.print("abscissa:", self.abscissa_points, "\n", "abscissa_interval:", mapping_abscissa_interval)
@@ -761,31 +766,55 @@ class ShapleyFda:
                 X2=distance_target_centered,
             )
         # For each interval, compute the relevance
-        for i_interval in range(num_intervals):
-            interval = set_intervals[i_interval]
-            self.print("Computing relevance for interval:", interval, "whose index is", i_interval)
-            relevance = self.compute_interval_relevance(
-                set_permutations=set_permutations,
-                mapping_abscissa_interval=mapping_abscissa_interval,
-                mean_f=mean_f,
-                covariance_f=covariance_f,
-                interval_position=i_interval,
-                covariates_computed=covariates_computed,
-                available_intervals_computed=available_intervals_computed,
-                shapley_scores_computed=shapley_scores_computed,
-                compute_mrmr_r2=compute_mrmr_r2,
-                compute_mrmr_distance_correlation=compute_mrmr_distance_correlation,
-                predict_fn_list=predict_fn_list,
-                labels_predict_fns_list=labels_predict_fns_list,
-                dict_distance_diff_covariable=dict_distance_diff_covariable,
-                distance_target_centered=distance_target_centered,
-                dist_covariance_yy=dist_covariance_yy,
-                H_matrix=H_matrix,
-            )
-            results["intervals"].append(interval)
-            results["middle_points"].append((interval[0] + interval[1])/2)
-            for key, value in relevance.items():
-                results[key].append(value)
-        self.shapley_values = results.copy()
-        results["execution_time"] = time.time() - initial_time
+        num_permutations_results = []
+        total_permu = len(num_permutations)
+        for i_num_per, num_per in enumerate(num_permutations):
+            perm_object = {"intervals": [], "middle_points": [], 0: []}
+            sub_perm = list_permutations[:num_per]
+            subset_permutations = set(sub_perm)
+            for i_interval in range(num_intervals):
+                interval = set_intervals[i_interval]
+                self.print("Computing relevance for interval:", interval, "whose index is", i_interval)
+                relevance = self.compute_interval_relevance(
+                    set_permutations=subset_permutations,
+                    mapping_abscissa_interval=mapping_abscissa_interval,
+                    mean_f=mean_f,
+                    covariance_f=covariance_f,
+                    interval_position=i_interval,
+                    covariates_computed=covariates_computed,
+                    available_intervals_computed=available_intervals_computed,
+                    shapley_scores_computed=shapley_scores_computed,
+                    compute_mrmr_r2=compute_mrmr_r2,
+                    compute_mrmr_distance_correlation=compute_mrmr_distance_correlation,
+                    predict_fn_list=predict_fn_list,
+                    labels_predict_fns_list=labels_predict_fns_list,
+                    dict_distance_diff_covariable=dict_distance_diff_covariable,
+                    distance_target_centered=distance_target_centered,
+                    dist_covariance_yy=dist_covariance_yy,
+                    H_matrix=H_matrix,
+                )
+                if i_num_per == total_permu - 1:
+                    results["intervals"].append(interval)
+                    results["middle_points"].append((interval[0] + interval[1])/2)
+                perm_object["intervals"].append(interval)
+                
+                perm_object["middle_points"].append((interval[0] + interval[1])/2)
+                for key, value in relevance.items():
+                    if i_num_per == total_permu - 1:
+                        results[key].append(value)
+                    if key in perm_object:
+                        perm_object[key].append(value)
+                    else:
+                        perm_object[key] = [value]
+            perm_object["num_permutations"] = len(sub_perm)
+            num_permutations_results.append(perm_object)
+            #del results["num_permutations"]
+            self.shapley_values = results.copy()
+            if i_num_per == total_permu - 1:
+                results["execution_time"] = time.time() - initial_time
+        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+        if store_pkl:
+            filename = f"../num_permutations_results_{timestamp}.pkl"
+            with open(filename, "wb") as f:
+                pickle.dump(num_permutations_results, f)
         return results
