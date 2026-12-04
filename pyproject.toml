@@ -16,13 +16,14 @@ classifiers = [
 ]
 requires-python = ">=3.8"
 dependencies = [
-    "ipykernel",
-    "keras-tuner",
-    "numpy",
-    "scikit-fda",
-    "tensorflow",
-    "matplotlib",
-    "seaborn",
+    "ipykernel==6.29.2",
+    "keras-tuner==1.4.7",
+    "numpy==1.26.4",
+    "scikit-fda==0.9.1",
+    "tensorflow==2.16.1",
+    "tensorboard==2.16.2",
+    "matplotlib==3.8.3",
+    "seaborn==0.13.2",
 ]
 
 [tool.setuptools]
