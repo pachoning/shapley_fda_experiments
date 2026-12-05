@@ -1,16 +1,2 @@
 scenario_id,type_covariate,type_transformation,eta,sample_size
 1,fourier_expansion,linear_unimodal,0.05,200
-5,fourier_expansion,linear_bimodal,0.05,200
-9,fourier_expansion,non_linear_unimodal,0.05,200
-13,fourier_expansion,non_linear_bimodal,0.05,200
-18,fourier_expansion,linear_discrete,0.05,500
-21,symmetric_fourier_expansion,linear_unimodal,0.05,200
-25,symmetric_fourier_expansion,linear_bimodal,0.05,200
-29,symmetric_fourier_expansion,non_linear_unimodal,0.05,200
-33,symmetric_fourier_expansion,non_linear_bimodal,0.05,200
-37,symmetric_fourier_expansion,linear_discrete,0.05,200
-41,brownian_trend,linear_unimodal,0.05,200
-45,brownian_trend,linear_bimodal,0.05,200
-49,brownian_trend,non_linear_unimodal,0.05,200
-53,brownian_trend,non_linear_bimodal,0.05,200
-57,brownian_trend,linear_discrete,0.05,200

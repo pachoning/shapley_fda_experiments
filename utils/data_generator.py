@@ -19,8 +19,8 @@ slope_brownian = 1
 
 # data paths
 input_data_path = os.path.join(data_path, "input")
-output_data_path = os.path.join(data_path, "data_all_scenarios")
-scenarios_file = "scenarios_all.csv"
+output_data_path = os.path.join(data_path, "large_sample_size")
+scenarios_file = "scenarios.csv"
 
 # Explore dataframe that contains the scenarios
 df_scenarios = pd.read_csv(os.path.join(input_data_path, scenarios_file))

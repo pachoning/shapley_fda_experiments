@@ -1,3 +1,4 @@
+
 from utils.logger import logger
 from data import data_path
 from hyperopt.fnn import HyperOptFnn
@@ -14,19 +15,19 @@ import os
 import pickle
 
 num_intervals = 20
-num_permutations = 1000
-max_trials_fnn = 10
+num_permutations = [2]
+max_trials_fnn = 1
 domain_range = (0, 1)
 get_lm_results = True
 get_knn_results = True
 get_fnn_results = True
-simulated_data_path = os.path.join(data_path, "output")
+directory = "large_sample_size"
+simulated_data_path = os.path.join(data_path, directory)
 
 scenarios_list = None
 if scenarios_list is None:
     scenarios_list = os.listdir(simulated_data_path)
 total_scenarios = len(scenarios_list)
-
 for i_sim in range(ini_simulations, end_simulations):
     msg = f"Working on simulation {i_sim + 1} out of {end_simulations}."
     logger.info(msg)
@@ -102,7 +103,7 @@ for i_sim in range(ini_simulations, end_simulations):
             predicted_test_lm = predict_best_model_lm(X_test)
             r2_test_lm = obtain_score(predicted_test_lm, target_test)
             r2_test_lm_name = f"r2_test_lm_{i_sim}.pkl"
-            r2_test_lm_file = os.path.join(data_path, "output", scenario_path, r2_test_lm_name)
+            r2_test_lm_file = os.path.join(data_path, directory, scenario_path, r2_test_lm_name)
             with open(r2_test_lm_file, 'wb') as f_r2_lm:
                     pickle.dump(r2_test_lm, f_r2_lm)
         ########## KNN
@@ -132,7 +133,7 @@ for i_sim in range(ini_simulations, end_simulations):
             predicted_test_knn = best_model_knn.predict(X_test)
             r2_test_knn = obtain_score(predicted_test_knn, target_test)
             r2_test_knn_name = f"r2_test_knn_{i_sim}.pkl"
-            r2_test_knn_file = os.path.join(data_path, "output", scenario_path, r2_test_knn_name)
+            r2_test_knn_file = os.path.join(data_path, directory, scenario_path, r2_test_knn_name)
             with open(r2_test_knn_file, 'wb') as f_r2_knn:
                     pickle.dump(r2_test_knn, f_r2_knn)
         ########## FNN
@@ -181,7 +182,7 @@ for i_sim in range(ini_simulations, end_simulations):
             predicted_test_fnn = best_model_fnn.predict(X_test, verbose=False)
             r2_test_fnn = obtain_score(predicted_test_fnn, target_test)
             r2_test_fnn_name = f"r2_test_fnn_{i_sim}.pkl"
-            r2_test_fnn_file = os.path.join(data_path, "output", scenario_path, r2_test_fnn_name)
+            r2_test_fnn_file = os.path.join(data_path, directory, scenario_path, r2_test_fnn_name)
             with open(r2_test_fnn_file, 'wb') as f_r2_fnn:
                     pickle.dump(r2_test_fnn, f_r2_fnn)
         ########## Shapley value
@@ -201,6 +202,6 @@ for i_sim in range(ini_simulations, end_simulations):
             num_intervals=num_intervals,
         )
         shapley_value_name = f"shapley_{i_sim}.pkl"
-        values_shapley_file = os.path.join(data_path, "output", scenario_path, shapley_value_name)
+        values_shapley_file = os.path.join(data_path, directory, scenario_path, shapley_value_name)
         with open(values_shapley_file, 'wb') as f_val_shapley:
             pickle.dump(shapley_value, f_val_shapley)
