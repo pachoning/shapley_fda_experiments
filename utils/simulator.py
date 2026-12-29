@@ -37,6 +37,12 @@ class FdaSimulator:
         )
         return X_fdata_grid
 
+    def to_functional_basis(self, X, n_basis=15, basis=None):
+        fd_grid = self.to_fdata_grid(X=X)
+        if basis is None:
+            raise ValueError("Provide basis when transforming to functional data")
+        return fd_grid.to_basis(basis)
+
     def get_brownian_motion_with_trend(
         self,
         sample_size,
